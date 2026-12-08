@@ -1,0 +1,20 @@
+# Personal notes (spec contains private resume/interview notes)
+*.pdf
+
+# StatsBomb data: downloaded by src/load_data.py, never committed
+data/raw/
+data/cache/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+*.egg-info/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
