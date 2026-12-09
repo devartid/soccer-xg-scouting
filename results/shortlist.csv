@@ -1,0 +1,41 @@
+league,rank,player,team,position,minutes,np_goals,npxg,xa,assists,npxg_p90,xa_p90,npxg_plus_xa_p90,xg_per_shot,goals_minus_xg
+La Liga,1,Luis Suárez,Barcelona,Center Forward,3242.633,37.0,25.747,11.501,15.0,0.715,0.319,1.034,0.192,11.253
+La Liga,2,Lionel Messi,Barcelona,Right Wing,2807.433,23.0,17.616,12.998,15.0,0.565,0.417,0.981,0.117,5.384
+La Liga,3,Karim Benzema,Real Madrid,Center Forward,2018.55,24.0,18.693,3.229,5.0,0.833,0.144,0.977,0.191,5.307
+La Liga,4,Neymar,Barcelona,Left Wing,3138.65,19.0,18.364,14.773,12.0,0.527,0.424,0.95,0.158,0.636
+La Liga,5,Gareth Bale,Real Madrid,Right Wing,1776.617,19.0,9.735,6.863,10.0,0.493,0.348,0.841,0.12,9.265
+La Liga,6,Cristiano Ronaldo,Real Madrid,Left Wing,3282.667,29.0,24.97,5.609,10.0,0.685,0.154,0.838,0.114,4.03
+La Liga,7,Kévin Gameiro,Sevilla,Center Forward,2161.833,12.0,13.35,4.901,3.0,0.556,0.204,0.76,0.196,-1.35
+La Liga,8,Imanol Agirretxe,Real Sociedad,Center Forward,1203.883,13.0,8.902,0.752,0.0,0.665,0.056,0.722,0.198,4.098
+La Liga,9,Miku Fedor,Rayo Vallecano,Center Forward,1595.55,9.0,9.478,2.579,3.0,0.535,0.145,0.68,0.226,-0.478
+La Liga,10,Álvaro Negredo,Valencia,Center Forward,1218.433,5.0,5.559,3.175,2.0,0.411,0.235,0.645,0.143,-0.559
+Ligue 1,1,Zlatan Ibrahimović,Paris Saint-Germain,Center Forward,2526.233,31.0,21.782,7.901,13.0,0.776,0.281,1.058,0.153,9.218
+Ligue 1,2,Ángel Di María,Paris Saint-Germain,Right Wing,2080.55,10.0,6.423,14.038,17.0,0.278,0.607,0.885,0.094,3.577
+Ligue 1,3,Edinson Cavani,Paris Saint-Germain,Left Wing,2370.133,19.0,17.296,2.854,5.0,0.657,0.108,0.765,0.203,1.704
+Ligue 1,4,Javier Pastore,Paris Saint-Germain,Right Center Midfield,902.033,2.0,2.619,4.3,6.0,0.261,0.429,0.69,0.131,-0.619
+Ligue 1,5,Alexandre Lacazette,Lyon,Center Forward,3072.467,19.0,19.128,3.467,2.0,0.56,0.102,0.662,0.208,-0.128
+Ligue 1,6,Rachid Ghezzal,Lyon,Right Wing,1670.433,8.0,4.618,6.271,7.0,0.249,0.338,0.587,0.084,3.382
+Ligue 1,7,Alassane Pléa,OGC Nice,Left Center Forward,1430.267,6.0,6.721,2.563,4.0,0.423,0.161,0.584,0.143,-0.721
+Ligue 1,8,Michy Batshuayi,Olympique de Marseille,Center Forward,3052.6,15.0,17.122,2.581,6.0,0.505,0.076,0.581,0.142,-2.122
+Ligue 1,9,Wissam Ben Yedder,Toulouse,Center Forward,2965.1,15.0,15.269,3.597,5.0,0.463,0.109,0.573,0.172,-0.269
+Ligue 1,10,Lucas Moura,Paris Saint-Germain,Right Wing,2311.083,8.0,8.328,5.982,3.0,0.324,0.233,0.557,0.137,-0.328
+Premier League,1,Alexis Sánchez,Arsenal,Left Wing,2519.067,13.0,12.204,8.619,4.0,0.436,0.308,0.744,0.11,0.796
+Premier League,2,Christian Benteke,Liverpool,Center Forward,1635.55,8.0,10.678,2.569,3.0,0.588,0.141,0.729,0.169,-2.678
+Premier League,3,Mesut Özil,Arsenal,Center Attacking Midfield,3135.267,6.0,7.474,15.607,19.0,0.215,0.448,0.663,0.153,-1.474
+Premier League,4,Jamie Vardy,Leicester City,Left Center Forward,3267.05,19.0,18.377,5.114,5.0,0.506,0.141,0.647,0.164,0.623
+Premier League,5,Olivier Giroud,Arsenal,Center Forward,2550.233,15.0,13.108,4.848,6.0,0.463,0.171,0.634,0.129,1.892
+Premier League,6,Wilfried Bony,Manchester City,Center Forward,1294.75,4.0,6.952,2.052,3.0,0.483,0.143,0.626,0.116,-2.952
+Premier League,7,Romelu Lukaku,Everton,Center Forward,3299.483,17.0,17.296,5.562,6.0,0.472,0.152,0.624,0.152,-0.296
+Premier League,8,Sergio Agüero,Manchester City,Center Forward,2422.85,20.0,14.197,2.074,2.0,0.527,0.077,0.604,0.126,5.803
+Premier League,9,Daniel Sturridge,Liverpool,Center Forward,1022.283,8.0,6.019,0.687,1.0,0.53,0.06,0.59,0.125,1.981
+Premier League,10,Theo Walcott,Arsenal,Left Wing,1432.667,5.0,7.559,1.816,2.0,0.475,0.114,0.589,0.164,-2.559
+Serie A,1,Gonzalo Higuaín,Napoli,Center Forward,3045.8,33.0,23.645,2.414,2.0,0.699,0.071,0.77,0.132,9.355
+Serie A,2,Paulo Dybala,Juventus,Right Center Forward,2512.667,13.0,9.607,8.591,9.0,0.344,0.308,0.652,0.096,3.393
+Serie A,3,Edin Džeko,AS Roma,Center Forward,2068.3,6.0,12.238,1.827,4.0,0.533,0.08,0.612,0.142,-6.238
+Serie A,4,Lorenzo Insigne,Napoli,Left Wing,2636.067,10.0,8.338,9.304,10.0,0.285,0.318,0.602,0.063,1.662
+Serie A,5,Stevan Jovetić,Inter Milan,Left Center Forward,1573.283,5.0,7.405,2.338,2.0,0.424,0.134,0.557,0.107,-2.405
+Serie A,6,Josef Martínez,Torino,Left Center Forward,985.467,3.0,5.463,0.614,1.0,0.499,0.056,0.555,0.156,-2.463
+Serie A,7,Álvaro Morata,Juventus,Left Center Forward,1533.683,6.0,6.727,2.689,6.0,0.395,0.158,0.553,0.14,-0.727
+Serie A,8,Nikola Kalinić,Fiorentina,Center Forward,2705.133,12.0,15.013,1.215,3.0,0.499,0.04,0.54,0.206,-3.013
+Serie A,9,Antonio Di Natale,Udinese,Right Center Forward,1207.55,1.0,3.682,3.556,3.0,0.274,0.265,0.539,0.119,-2.682
+Serie A,10,Ciro Immobile,Torino,Left Center Forward,1377.517,5.0,6.334,1.765,2.0,0.414,0.115,0.529,0.132,-1.334
