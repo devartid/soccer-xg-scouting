@@ -6,7 +6,7 @@ An expected goals (xG) model trained on **37,488 non-penalty shots** from four f
 
 [![tests](https://github.com/devartid/soccer-xg-scouting/actions/workflows/tests.yml/badge.svg)](https://github.com/devartid/soccer-xg-scouting/actions/workflows/tests.yml)
 
-**Full report:** [xG_Player_Scouting_Report.pdf](xG_Player_Scouting_Report.pdf), a 19-page research-style write-up of the methods and findings, with references.
+**Full report:** [Final_Report.pdf](Final_Report.pdf), a 19-page research-style write-up of the methods and findings, with references.
 
 **Author:** Dominick DeVarti · **Data:** [StatsBomb Open Data](https://github.com/statsbomb/open-data) · **Stack:** Python, pandas, scikit-learn, statsmodels, LightGBM, SHAP, PyMC, mplsoccer
 
@@ -426,7 +426,7 @@ Or open them interactively with `jupyter lab` from the repository root. Each not
 ```text
 soccer-xg-scouting/
 ├── README.md
-├── xG_Player_Scouting_Report.pdf  # full research-style report
+├── Final_Report.pdf             # full research-style report
 ├── requirements.txt              # pinned versions, Python 3.12
 ├── pytest.ini
 ├── .gitignore                    # ignores data/raw and data/cache
