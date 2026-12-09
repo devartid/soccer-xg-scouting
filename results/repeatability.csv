@@ -1,0 +1,22 @@
+sample,metric,players,r,ci_low,ci_high
+All outfield (main),Goals minus xG per 90 (finishing),1189,-0.0056,-0.0624,0.0513
+All outfield (main),Goals minus xG per shot (finishing),1134,0.0025,-0.0557,0.0607
+All outfield (main),npxG per 90 (chance volume),1189,0.7961,0.7743,0.816
+All outfield (main),xA per 90 (chance creation),1189,0.6799,0.6481,0.7093
+All outfield (main),Shots per 90,1189,0.8659,0.8509,0.8794
+All outfield (main),xG per shot (shot quality),1134,0.342,0.2896,0.3924
+All outfield (main),Goals per 90,1189,0.5798,0.5408,0.6164
+Regular shooters (20+ shots each half),Goals minus xG per 90 (finishing),229,0.0546,-0.0756,0.1829
+Regular shooters (20+ shots each half),Goals minus xG per shot (finishing),229,-0.0059,-0.1354,0.1238
+Regular shooters (20+ shots each half),npxG per 90 (chance volume),229,0.6771,0.6002,0.7417
+Regular shooters (20+ shots each half),xA per 90 (chance creation),229,0.6519,0.5704,0.7206
+Regular shooters (20+ shots each half),Shots per 90,229,0.7249,0.657,0.7811
+Regular shooters (20+ shots each half),xG per shot (shot quality),229,0.6945,0.6208,0.7561
+Regular shooters (20+ shots each half),Goals per 90,229,0.4385,0.3274,0.5376
+Forwards only,Goals minus xG per 90 (finishing),307,0.0242,-0.088,0.1358
+Forwards only,Goals minus xG per shot (finishing),307,0.022,-0.0901,0.1336
+Forwards only,npxG per 90 (chance volume),307,0.5852,0.5064,0.6543
+Forwards only,xA per 90 (chance creation),307,0.5052,0.4169,0.5842
+Forwards only,Shots per 90,307,0.6809,0.6159,0.7367
+Forwards only,xG per shot (shot quality),307,0.4787,0.3875,0.5606
+Forwards only,Goals per 90,307,0.3919,0.2928,0.4827
