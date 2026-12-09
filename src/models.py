@@ -106,3 +106,87 @@ def penalty_xg(shots: pd.DataFrame) -> float:
     """Flat penalty xG: the empirical conversion rate of penalties in the given shots."""
     pens = shots[shots["shot_type"] == "Penalty"]
     return float(pens["is_goal"].mean())
+
+
+# ---------------------------------------------------------------------------
+# LightGBM
+# ---------------------------------------------------------------------------
+
+LGBM_BASE = {
+    "objective": "binary",
+    "learning_rate": 0.03,
+    "n_estimators": 2000,       # upper bound; early stopping picks the real number in CV
+    "subsample_freq": 1,
+    "verbose": -1,
+    "random_state": RANDOM_STATE,
+}
+
+LGBM_SEARCH_SPACE = {
+    "num_leaves": [7, 15, 31, 63],
+    "min_child_samples": [20, 50, 100, 200],
+    "subsample": [0.7, 0.85, 1.0],
+    "colsample_bytree": [0.6, 0.8, 1.0],
+    "reg_lambda": [0.0, 1.0, 5.0, 20.0],
+}
+
+
+def lgbm_cv(params: dict, X: pd.DataFrame, y, groups, n_splits: int = N_FOLDS) -> dict:
+    """Grouped CV for one LightGBM setting. Early stopping on each validation fold
+    picks the number of trees; the mean of those becomes n_estimators for the refit."""
+    import lightgbm as lgb
+
+    y = np.asarray(y)
+    losses, best_iters = [], []
+    for tr, va in GroupKFold(n_splits=n_splits).split(X, y, groups):
+        model = lgb.LGBMClassifier(**{**LGBM_BASE, **params})
+        model.fit(X.iloc[tr], y[tr], eval_X=(X.iloc[va],), eval_y=(y[va],), eval_metric="binary_logloss",
+                  callbacks=[lgb.early_stopping(100, verbose=False)])
+        losses.append(evaluate(y[va], model.predict_proba(X.iloc[va])[:, 1])["log_loss"])
+        best_iters.append(model.best_iteration_)
+    return {"log_loss": float(np.mean(losses)), "log_loss_sd": float(np.std(losses)),
+            "n_estimators": int(np.mean(best_iters))}
+
+
+def tune_lgbm(X: pd.DataFrame, y, groups, n_iter: int = 40, seed: int = RANDOM_STATE) -> pd.DataFrame:
+    """Random search over LGBM_SEARCH_SPACE, scored by grouped-CV log loss. Best first."""
+    rng = np.random.default_rng(seed)
+    rows = []
+    for _ in range(n_iter):
+        params = {k: v[rng.integers(len(v))] for k, v in LGBM_SEARCH_SPACE.items()}
+        params = {k: (v.item() if hasattr(v, "item") else v) for k, v in params.items()}
+        rows.append({**params, **lgbm_cv(params, X, y, groups)})
+    return pd.DataFrame(rows).sort_values("log_loss").reset_index(drop=True)
+
+
+def fit_lgbm(X: pd.DataFrame, y, params: dict):
+    """Refit on all training data with tuned params (n_estimators from CV, no early stopping)."""
+    import lightgbm as lgb
+
+    model = lgb.LGBMClassifier(**{**LGBM_BASE, **params})
+    return model.fit(X, np.asarray(y))
+
+
+def predict_lgbm(model, X: pd.DataFrame) -> np.ndarray:
+    return model.predict_proba(X)[:, 1]
+
+
+def bootstrap_log_loss_gap(y_true, p_a, p_b, groups, n_boot: int = 2000,
+                           random_state: int = RANDOM_STATE) -> dict:
+    """95% interval for log_loss(a) - log_loss(b), resampling whole matches.
+
+    Matches are resampled (not shots) because shots within a game are related.
+    A negative gap means model a is better.
+    """
+    df = pd.DataFrame({"g": np.asarray(groups), "y": np.asarray(y_true),
+                       "pa": np.clip(np.asarray(p_a, float), 1e-6, 1 - 1e-6),
+                       "pb": np.clip(np.asarray(p_b, float), 1e-6, 1 - 1e-6)})
+    df["la"] = -(df.y * np.log(df.pa) + (1 - df.y) * np.log(1 - df.pa))
+    df["lb"] = -(df.y * np.log(df.pb) + (1 - df.y) * np.log(1 - df.pb))
+    per_match = df.groupby("g").agg(la=("la", "sum"), lb=("lb", "sum"), n=("y", "size"))
+
+    rng = np.random.default_rng(random_state)
+    idx = rng.integers(0, len(per_match), size=(n_boot, len(per_match)))
+    la, lb, n = (per_match[c].to_numpy()[idx].sum(axis=1) for c in ["la", "lb", "n"])
+    gaps = (la - lb) / n
+    point = (per_match.la.sum() - per_match.lb.sum()) / per_match.n.sum()
+    return {"gap": point, "ci_low": np.percentile(gaps, 2.5), "ci_high": np.percentile(gaps, 97.5)}
