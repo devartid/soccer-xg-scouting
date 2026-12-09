@@ -1,5 +1,10 @@
 # Personal notes (spec contains private resume/interview notes)
 *.pdf
+# ...except the project report, which is published
+!xG_Player_Scouting_Report.pdf
+# Word source of the report stays local
+*.docx
+~$*
 
 # StatsBomb data: downloaded by src/load_data.py, never committed
 data/raw/

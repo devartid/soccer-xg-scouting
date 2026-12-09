@@ -4,6 +4,10 @@
 
 An expected goals (xG) model trained on **37,488 non-penalty shots** from four full 2015/16 European league seasons reaches a held-out log loss of **0.2502**, statistically level with StatsBomb's own xG (**0.2503**) on the same shots. Used to rate **1,358 players**, it shows that **finishing above xG does not repeat** from one half of the season to the other (r = −0.01), while **getting chances (r = 0.80) and creating them (r = 0.68) do**, so those are the numbers a club should pay for.
 
+[![tests](https://github.com/devartid/soccer-xg-scouting/actions/workflows/tests.yml/badge.svg)](https://github.com/devartid/soccer-xg-scouting/actions/workflows/tests.yml)
+
+**Full report:** [xG_Player_Scouting_Report.pdf](xG_Player_Scouting_Report.pdf), a 19-page research-style write-up of the methods and findings, with references.
+
 **Author:** Dominick DeVarti · **Data:** [StatsBomb Open Data](https://github.com/statsbomb/open-data) · **Stack:** Python, pandas, scikit-learn, statsmodels, LightGBM, SHAP, PyMC, mplsoccer
 
 ---
@@ -73,6 +77,10 @@ Distance and angle matter most, then the three freeze-frame features (defenders 
 
 <p align="center"><img src="figures/shap_summary.png" width="600" alt="SHAP summary"></p>
 
+#### Calibration of the baseline and full logistic regressions
+
+<p align="center"><img src="figures/calibration_logit.png" width="520" alt="Calibration of logistic regression models"></p>
+
 #### Feature effects in the logistic regression (odds ratios)
 
 <p align="center"><img src="figures/logit_coefficients.png" width="600" alt="Logistic regression odds ratios"></p>
@@ -89,7 +97,11 @@ Distance and angle matter most, then the three freeze-frame features (defenders 
 
 <p align="center"><img src="figures/league_holdout.png" width="100%" alt="League holdout"></p>
 
-#### Bayesian model: coefficients with 94% intervals, and posterior predictive check
+#### Bayesian model: convergence, coefficients with 94% intervals, and posterior predictive check
+
+The four sampling chains overlap completely, which is what convergence looks like (r-hat ≤ 1.003).
+
+<p align="center"><img src="figures/bayes_trace.png" width="100%" alt="Bayesian trace plot"></p>
 
 <p align="center"><img src="figures/bayes_coefficients.png" width="560" alt="Bayesian coefficients"></p>
 <p align="center"><img src="figures/bayes_ppc.png" width="100%" alt="Posterior predictive check"></p>
@@ -414,9 +426,11 @@ Or open them interactively with `jupyter lab` from the repository root. Each not
 ```text
 soccer-xg-scouting/
 ├── README.md
+├── xG_Player_Scouting_Report.pdf  # full research-style report
 ├── requirements.txt              # pinned versions, Python 3.12
 ├── pytest.ini
 ├── .gitignore                    # ignores data/raw and data/cache
+├── .github/workflows/tests.yml   # runs pytest on every push
 ├── assets/
 │   └── statsbomb-logo.png        # StatsBomb logo, as their open-data terms request
 ├── src/
@@ -477,7 +491,7 @@ soccer-xg-scouting/
 - **No match on both sides:** the train and test sets share no `match_id`, and the test set is 20% of matches.
 - **Freeze-frame and assist logic** give the right answers on hand-built examples.
 
-Most tests use small hand-made shots and run on a fresh clone. The three that check the real data are skipped until `python -m src.load_data` has been run.
+Most tests use small hand-made shots and run on a fresh clone. The three that check the real data are skipped until `python -m src.load_data` has been run. A GitHub Actions workflow ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)) installs the pinned requirements and runs the suite on every push; the badge at the top shows the latest result.
 
 ---
 
