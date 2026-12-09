@@ -9,7 +9,11 @@ events to data/raw/events/<match_id>.parquet. Later runs read from that cache.
 It then builds two tables in data/cache/:
 
     shots.parquet    one row per shot, with the fields the xG model needs
-    minutes.parquet  minutes played by each player in each match
+    minutes.parquet    minutes played by each player in each match
+    positions.parquet  each player's most common position
+    player_names.parquet  each player's common name (e.g. "Cristiano Ronaldo") and nationality
+
+Lineups (for common names) are cached the same way, in data/raw/lineups/.
 """
 
 from __future__ import annotations
@@ -29,10 +33,13 @@ from statsbombpy import sb  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "data" / "raw"
 EVENTS_DIR = RAW_DIR / "events"
+LINEUPS_DIR = RAW_DIR / "lineups"
 CACHE_DIR = ROOT / "data" / "cache"
 MATCHES_PATH = RAW_DIR / "matches.parquet"
 SHOTS_PATH = CACHE_DIR / "shots.parquet"
 MINUTES_PATH = CACHE_DIR / "minutes.parquet"
+POSITIONS_PATH = CACHE_DIR / "positions.parquet"
+PLAYER_NAMES_PATH = CACHE_DIR / "player_names.parquet"
 
 SEASON = "2015/2016"
 LEAGUES = ["Premier League", "La Liga", "Serie A", "Ligue 1"]
@@ -159,6 +166,53 @@ def cache_events(match_ids, workers: int = 8) -> None:
         raise RuntimeError(f"{len(failed)} matches failed to download; re-run to retry: {failed}")
 
 
+def _lineup_path(match_id: int) -> Path:
+    return LINEUPS_DIR / f"{match_id}.parquet"
+
+
+def _download_lineup(match_id: int, retries: int = 3) -> None:
+    for attempt in range(1, retries + 1):
+        try:
+            teams = sb.lineups(match_id=match_id)
+            df = pd.concat([t.assign(team=name) for name, t in teams.items()], ignore_index=True)
+            df = df[["player_id", "player_name", "player_nickname", "country", "team"]].assign(match_id=match_id)
+            df.to_parquet(_lineup_path(match_id), index=False)
+            return
+        except Exception:
+            if attempt == retries:
+                raise
+            time.sleep(2 * attempt)
+
+
+def cache_lineups(match_ids, workers: int = 8) -> None:
+    """Download every match lineup not already cached (one call per match)."""
+    LINEUPS_DIR.mkdir(parents=True, exist_ok=True)
+    todo = [m for m in match_ids if not _lineup_path(m).exists()]
+    print(f"{len(match_ids) - len(todo)} lineups cached, {len(todo)} to download")
+    failed = []
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = {pool.submit(_download_lineup, m): m for m in todo}
+        for i, fut in enumerate(as_completed(futures), 1):
+            try:
+                fut.result()
+            except Exception as exc:
+                failed.append(futures[fut])
+                print(f"  lineup {futures[fut]} failed: {exc}")
+            if i % 250 == 0 or i == len(todo):
+                print(f"  downloaded {i}/{len(todo)}", flush=True)
+    if failed:
+        raise RuntimeError(f"{len(failed)} lineups failed to download; re-run to retry: {failed}")
+
+
+def build_player_names(matches: pd.DataFrame) -> pd.DataFrame:
+    """One row per player: full name, common name, and the name to show in tables and charts."""
+    lineups = pd.concat([pd.read_parquet(_lineup_path(m)) for m in matches.match_id], ignore_index=True)
+    names = lineups.drop_duplicates("player_id")[["player_id", "player_name", "player_nickname", "country"]].copy()
+    names["display_name"] = names["player_nickname"].fillna(names["player_name"])
+    names["player_id"] = names["player_id"].astype(int)
+    return names.reset_index(drop=True)
+
+
 def read_events(match_id: int) -> pd.DataFrame:
     return _from_cache(pd.read_parquet(_event_path(match_id)))
 
@@ -253,6 +307,34 @@ def build_minutes(matches: pd.DataFrame) -> pd.DataFrame:
 
 
 # ---------------------------------------------------------------------------
+# Positions
+# ---------------------------------------------------------------------------
+
+def position_group(position: str) -> str:
+    """Collapse StatsBomb's 24 positions into GK / DEF / MID / FWD."""
+    if position == "Goalkeeper":
+        return "GK"
+    if "Back" in position:
+        return "DEF"
+    if "Forward" in position or "Wing" in position or "Striker" in position:
+        return "FWD"
+    return "MID"
+
+
+def build_positions(matches: pd.DataFrame) -> pd.DataFrame:
+    """Each player's most common position across all his on-ball events."""
+    counts = []
+    for m in matches.match_id:
+        e = pd.read_parquet(_event_path(m), columns=["player_id", "player", "position"]).dropna()
+        counts.append(e.groupby(["player_id", "player", "position"]).size().rename("n").reset_index())
+    counts = pd.concat(counts).groupby(["player_id", "player", "position"], as_index=False)["n"].sum()
+    top = counts.sort_values("n", ascending=False).drop_duplicates("player_id")
+    top["position_group"] = top["position"].map(position_group)
+    top["player_id"] = top["player_id"].astype(int)
+    return top[["player_id", "player", "position", "position_group"]].reset_index(drop=True)
+
+
+# ---------------------------------------------------------------------------
 # Public helpers used by the notebooks
 # ---------------------------------------------------------------------------
 
@@ -268,15 +350,34 @@ def load_minutes() -> pd.DataFrame:
     return pd.read_parquet(MINUTES_PATH)
 
 
+def load_positions() -> pd.DataFrame:
+    if not POSITIONS_PATH.exists():
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        build_positions(load_matches()).to_parquet(POSITIONS_PATH, index=False)
+    return pd.read_parquet(POSITIONS_PATH)
+
+
+def load_player_names() -> pd.DataFrame:
+    if not PLAYER_NAMES_PATH.exists():
+        matches = load_matches()
+        cache_lineups(matches.match_id.tolist())
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        build_player_names(matches).to_parquet(PLAYER_NAMES_PATH, index=False)
+    return pd.read_parquet(PLAYER_NAMES_PATH)
+
+
 def build_all() -> None:
     matches = load_matches()
     cache_events(matches.match_id.tolist())
+    cache_lineups(matches.match_id.tolist())
 
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     shots = build_shots(matches)
     shots.to_parquet(SHOTS_PATH, index=False)
     minutes = build_minutes(matches)
     minutes.to_parquet(MINUTES_PATH, index=False)
+    build_positions(matches).to_parquet(POSITIONS_PATH, index=False)
+    build_player_names(matches).to_parquet(PLAYER_NAMES_PATH, index=False)
 
     print("\nMatches and shots by league")
     summary = pd.DataFrame({
