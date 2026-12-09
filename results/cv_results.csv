@@ -1,3 +1,4 @@
 model,log_loss,brier,auc,log_loss_sd
 Baseline logit (distance + angle),0.2774,0.0782,0.7466,0.0032
 Full logit (all features),0.2513,0.0713,0.8092,0.0043
+LightGBM (tuned),0.2498,,,0.0035

@@ -1,0 +1,12 @@
+{
+  "final_model": "LightGBM (tuned)",
+  "lgbm_params": {
+    "num_leaves": 15,
+    "min_child_samples": 20,
+    "subsample": 0.7,
+    "colsample_bytree": 0.8,
+    "reg_lambda": 20.0,
+    "n_estimators": 245
+  },
+  "penalty_xg": 0.754
+}
