@@ -1,5 +1,6 @@
 model,log_loss,brier,auc,goals,xg
 Baseline logit (distance + angle),0.277,0.0786,0.7583,716.0,692.3325
 Full logit (all features),0.2538,0.0719,0.8083,716.0,692.9754
+Bayesian logit (PyMC),0.2538,0.0719,0.8083,716.0,693.0649
 LightGBM (tuned),0.2502,0.0712,0.8171,716.0,688.135
 StatsBomb xG,0.2503,0.0709,0.818,716.0,675.8387
